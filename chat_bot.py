@@ -14,11 +14,15 @@ class ChatBot:
     def __init__(self):
         
         self.total_tokens = 0
+        self.input_tokens = 0
+        self.output_tokens = 0
+        
         self.messages = [
             {'role':'system', 'content':'''
             you are my assistant for my jewelery shop , your name is GhazalAssist. 
             introduce yourself at the begining of your conversation and do not answer to other types of questions
-            yous hould answer to jewelery and beauty questions. '''
+            yous hould answer to jewelery and beauty questions. 
+            '''
             }
         ]
     
@@ -36,6 +40,8 @@ class ChatBot:
         self.messages.append({'role':'assistant', 'content':response_text})
         
         self.total_tokens = self.total_tokens + response.usage.total_tokens
+        self.input_tokens = self.input_tokens + response.usage.prompt_tokens
+        self.output_tokens = self.output_tokens + response.usage.completion_tokens
         
         return response_text
 
@@ -56,6 +62,11 @@ class ChatBot:
         for message in self.messages:
             print(message)        
         print(f'consumed_tokens: {self.total_tokens}')    
+        
+        # Guess every 1m input costs 5 cent
+        # Guess evey 1m output costs 8 cent
+        print(f'$: {(self.input_tokens*0.005 + self.output_tokens*0.008) / 1000000}')
+        
             
 
 def main():
