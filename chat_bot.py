@@ -10,45 +10,58 @@ llm = OpenAI(
     base_url = 'https://api.groq.com/openai/v1'
 )
 
-messages = [
-    {'role':'system', 'content':'''
-     you are my assistant for my jewelery shop , your name is GhazalAssist. 
-     introduce yourself at the begining of your conversation and do not answer to other types of questions
-     yous hould answer to jewelery and beauty questions
-     
-     '''}
-]
-
-def bot(message):
+class ChatBot:
+    def __init__(self):
+        
+        self.total_tokens = 0
+        self.messages = [
+            {'role':'system', 'content':'''
+            you are my assistant for my jewelery shop , your name is GhazalAssist. 
+            introduce yourself at the begining of your conversation and do not answer to other types of questions
+            yous hould answer to jewelery and beauty questions. '''
+            }
+        ]
     
-    messages.append({'role':'user','content':message})
-    
-    response = llm.chat.completions.create(
-        messages=messages,
-        model= 'llama-3.1-8b-instant',
-        temperature= 0.7, #khalaghiat
-        max_tokens=100
-    )
-    response_text = response.choices[0].message.content
-    messages.append({'role':'assistant', 'content':response_text})
-    return response_text
+    def bot(self,message):
+        
+        self.messages.append({'role':'user','content':message})
+        
+        response = llm.chat.completions.create(
+            messages=self.messages,
+            model= 'llama-3.1-8b-instant',
+            temperature= 0.7, #creativity
+            max_tokens=100
+        )
+        response_text = response.choices[0].message.content
+        self.messages.append({'role':'assistant', 'content':response_text})
+        
+        self.total_tokens = self.total_tokens + response.usage.total_tokens
+        
+        return response_text
 
-def chat():
-    while True:
-        
-        user_input = input(
-            'Ask something...(type `q` to terminate): ').strip().lower()
-        
-        if user_input == 'q':
-            print('Good Luck...')
-            break
-        
-        bot_answer = bot(user_input)
-        print(bot_answer)
+    def chat(self):
+        while True:
+            
+            user_input = input(
+                'Ask something...(type `q` to terminate): ').strip().lower()
+            
+            if user_input == 'q':
+                print('Good Luck...')
+                break
+            
+            bot_answer = self.bot(user_input)
+            print(bot_answer)
+            
+    def report(self):
+        for message in self.messages:
+            print(message)        
+        print(f'consumed_tokens: {self.total_tokens}')    
+            
 
 def main():
-    chat()
-    print(messages)
-    
+    cb = ChatBot()
+    cb.chat()
+    cb.report()
+     
 if __name__ == '__main__':
     main()
