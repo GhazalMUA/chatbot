@@ -10,7 +10,14 @@ llm = OpenAI(
     base_url = 'https://api.groq.com/openai/v1'
 )
 
-messages = []
+messages = [
+    {'role':'system', 'content':'''
+     you are my assistant for my jewelery shop , your name is GhazalAssist. 
+     introduce yourself at the begining of your conversation and do not answer to other types of questions
+     yous hould answer to jewelery and beauty questions
+     
+     '''}
+]
 
 def bot(message):
     
