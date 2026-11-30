@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import tiktoken
 
 load_dotenv()
 my_api_key = os.getenv("GROQ_API_KEY")
@@ -46,6 +47,8 @@ class ChatBot:
         return response_text
 
     def chat(self):
+        
+        encoding = tiktoken.get_encoding('cl100k_base')
         while True:
             
             user_input = input(
@@ -54,6 +57,11 @@ class ChatBot:
             if user_input == 'q':
                 print('Good Luck...')
                 break
+            
+            token_count = len(encoding.encode(user_input))
+            if token_count > 10:
+                print('your prompt exceeded the limit, please try a shorter one ...')
+                continue
             
             bot_answer = self.bot(user_input)
             print(bot_answer)
