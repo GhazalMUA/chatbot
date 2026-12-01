@@ -49,6 +49,26 @@ class ChatBot:
             '''
             }
         ]
+        
+        
+    def trim_messages(self,max_num=4):
+        
+        if len(self.messages) < 4:
+            return
+        
+        # just saving syste role based messages.
+        system_messages = [msg for msg in self.messages if msg['role'] == 'system']
+        
+        #anything without system role:
+        other_messages = [msg for msg in self.messages if msg['role'] != 'system']
+        
+        #ham mitoni inja dade limit ro moshakhas koni ham az max_number estefde konim
+        trimed_messages = other_messages[-max_num:] 
+        
+        # liste nahaeiye messages ma
+        self.messages = [system_messages,trimed_messages]
+            
+        
     
     def bot(self,message):
         
