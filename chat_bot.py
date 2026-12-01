@@ -66,7 +66,7 @@ class ChatBot:
         trimed_messages = other_messages[-max_num:] 
         
         # liste nahaeiye messages ma
-        self.messages = [system_messages,trimed_messages]
+        self.messages = [*system_messages, *trimed_messages]
             
         
     
