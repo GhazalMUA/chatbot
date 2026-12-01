@@ -18,6 +18,8 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
         
+        
+        # the messages as the llm's history should begin with some instgructions and then the conversations can be appended to the list.
         self.messages = [
             {'role':'system', 'content':'''
             you are my assistant for my jewelery shop , your name is GhazalAssist. 
@@ -35,21 +37,50 @@ class ChatBot:
             messages=self.messages,
             model= 'llama-3.1-8b-instant',
             temperature= 0.7, #creativity
-            max_tokens=100
-        )
-        response_text = response.choices[0].message.content
-        self.messages.append({'role':'assistant', 'content':response_text})
+            max_tokens=100,
+            stream = True )
         
-        self.total_tokens = self.total_tokens + response.usage.total_tokens
-        self.input_tokens = self.input_tokens + response.usage.prompt_tokens
-        self.output_tokens = self.output_tokens + response.usage.completion_tokens
         
-        return response_text
+        # 4 lines below are commentred because I set the stream parametere inside the response to True
+        # every world that llm generates, we can see , we dont wait until the full answer 
+        # of llm will be ready. but be carefull that the rersponse will be iterable that we
+        # will chunck it and then receive it
+        # for saving the response of the llm into 'messages' , we also should enable changing because 
+        # after complitation of a response we can save it to the conversation history.
 
+        
+        # response_text = response.choices[0].message.content
+        
+        # self.total_tokens = self.total_tokens + response.usage.total_tokens
+        # self.input_tokens = self.input_tokens + response.usage.prompt_tokens
+        # self.output_tokens = self.output_tokens + response.usage.completion_tokens
+        
+        response_text = ''
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+                
+            if chunk.usage:       # in chunck.usage masrafe token ro dar akharin delta (word) behemin mide.
+                                   # age behemon in parametre usage ro bede, chunck.usage nabayad khali bashe age por bashe mishe True va mishe 
+                                   # 3ta parameter ro azash estekhraj kardesh
+                
+                self.total_tokens = self.total_tokens + chunk.usage.total_tokens
+                self.input_tokens = self.input_tokens + chunk.usage.prompt_tokens
+                self.output_tokens = self.output_tokens + chunk.usage.completion_tokens
+                
+        print()
+        
+        # here I add the assistant(llm responses) to the messages list for keeping history
+        self.messages.append({'role':'assistant', 'content':'response_text'})
+        
     def chat(self):
         
         encoding = tiktoken.get_encoding('cl100k_base')
-        while True:
+        while True: 
             
             user_input = input(
                 'Ask something...(type `q` to terminate): ').strip().lower()
@@ -67,8 +98,8 @@ class ChatBot:
                 print('you exceeded the limit, I will see you tomorrow...')
                 break
             
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            self.bot(user_input) 
+            
             
     def report(self):
         for message in self.messages:
