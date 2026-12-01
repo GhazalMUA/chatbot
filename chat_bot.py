@@ -1,3 +1,24 @@
+'''
+128000 token = context window 128000
+tedade token hai ke dar ane vahed on llm mitone pardazesh kone shamele input+ output ke khodesh tolid mikone 
+baraye har llm moteghayer va unique hastesh
+harcheghadr conversation ma toolanitar beshe in messages list toolanitar mishe pas dar nahayat in rsponse + history+ query nabayad bishtar az 128000 token beshe va 
+in ye hard limit hastesh context_length model masalan 128000 hast 
+hala gharare in history ro modirit konim. 
+harbar darim hazineye bishtari miparzdazim
+rahe hal hai ke darim:
+                1-masaln hamishe 5ta payame akharo save kon
+                in khobe vali bayad havasemon be masaln avalin message ke mishod role:system, bashe
+                rahe hal inhe ke ye array dahet bashim vaseye system messages va baraye message haye user va response haye llm ye arraey jodagoone dahste bashim
+                intori oon message haye system miss nemishan.
+                va mitoonim limit masaln 5ta message akharo tooye arraye messsage negahdarim va az avale list shoro kone be hazfe payam, injori hamishe 5taye akhario
+                ma sav darim va ehtemale ine be +128000 limitation bokhorim kheili kam mishe
+                
+                
+                2-rahe hal mesle Gooya:
+                                ye history behemon mide az kole chat. intori ye summery darim ye 
+'''
+
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -73,7 +94,7 @@ class ChatBot:
                 self.output_tokens = self.output_tokens + chunk.usage.completion_tokens
                 
         print()
-        
+         
         # here I add the assistant(llm responses) to the messages list for keeping history
         self.messages.append({'role':'assistant', 'content':'response_text'})
         
